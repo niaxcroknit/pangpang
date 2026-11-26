@@ -68,3 +68,12 @@
 - 두 기록을 합칠 때는 더 많이 간 쪽으로 맞춰요(`mergeSave`: 단계·별·최고 기록은 큰 값, 쓸 수 있는 점수는 더 많이 한 쪽 기록).
 - 소리·진동·밝기 같은 설정과 하던 판은 기기에만 남아요.
 - 기록 지우기(요청이 오면): `delete from public.pangpang_saves where code = 'ABCDEFGH2345';`
+
+## 1.3에서 추가된 것
+- **오늘의 퍼즐 랭킹**: `pangpang_daily` 표, 함수 `pangpang_daily_submit` / `pangpang_daily_board` (하루에 기기당 가장 좋은 기록 하나, 점수 높은 순 · 같으면 빠른 순)
+- **랭킹 화면**: 오늘의 퍼즐 / 무한 · 이번 주 / 무한 · 전체 탭 (`showRanking`)
+- **이번 주 미션**: `MISSIONS` 중 3개를 주마다 골라요(`weekMissions`). 하나에 1,500점, 셋 다 받으면 힌트 2 + 섞기 1. 진행은 `mission(ev)`로 늘려요
+- **배지**: `BADGES` 16개. 조건은 각 배지의 `ok`. 새로 받으면 첫 화면 메달 버튼에 점이 떠요
+- **겨울 이벤트**: 12월에만 눈이 내리고(`html.winter`), 겨울 테마는 12월에 오늘의 퍼즐을 깨면 계속 가져요. 털모자(`ACC.knit`)는 12월에만 가게에 나와요. 주소 끝에 `?winter=1`을 붙이면 미리 볼 수 있어요
+- **아침 알림**: `Reminder.java`(매일 8:30쯤 예약), `ReminderReceiver.java`(알림 띄우기, 재부팅 후 다시 예약). 오늘 퍼즐을 이미 깼으면 알리지 않아요
+- 글꼴 다시 넣기: `python3 tools/fonts.py <나눔스퀘어네오 woff2 폴더>` (`npm pack nanumsquareneo@0.0.5`)

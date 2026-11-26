@@ -1,10 +1,12 @@
 package com.pangparapang.game;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -95,6 +97,20 @@ public class MainActivity extends Activity {
     }
 
     private static final String ASSET_HOST = "appassets.androidplatform.net";
+    private static final int REQ_NOTIFY = 7;
+
+    private void remindResult(boolean ok) {
+        web.evaluateJavascript("window.pangRemindResult&&window.pangRemindResult(" + ok + ")", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_NOTIFY) return;
+        boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        Reminder.set(this, ok);
+        remindResult(ok);
+    }
 
     private static String mimeOf(String path) {
         if (path.endsWith(".html")) return "text/html";
@@ -226,6 +242,32 @@ public class MainActivity extends Activity {
                     web.evaluateJavascript("window.pangToast&&pangToast('메일 앱이 없어요. " + to + " 으로 보내 주세요')", null);
                 }
             });
+        }
+
+        /** 아침 알림을 쓸 수 있는 앱인지 (웹에서는 이 함수가 없어요) */
+        @JavascriptInterface
+        public boolean canRemind() {
+            return true;
+        }
+
+        /** 아침 알림 켜기/끄기. Android 13 이상은 처음 켤 때 알림 허용을 물어봐요. 결과는 window.pangRemindResult(true/false)로 알려 줘요. */
+        @JavascriptInterface
+        public void setReminder(boolean on) {
+            runOnUiThread(() -> {
+                if (on && Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY);
+                    return;
+                }
+                Reminder.set(MainActivity.this, on);
+                remindResult(on);
+            });
+        }
+
+        /** 오늘의 퍼즐을 깼다고 기록해서, 오늘 아침 알림은 건너뛰게 해요. */
+        @JavascriptInterface
+        public void dailyDone(String key) {
+            Reminder.prefs(MainActivity.this).edit().putString(Reminder.KEY_DONE, key).apply();
         }
 
         @JavascriptInterface

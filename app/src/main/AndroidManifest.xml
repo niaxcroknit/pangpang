@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- 자랑하기를 카카오톡으로 바로 보내려면 카톡이 깔려 있는지 알아야 해요 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 아침 알림: 알림 띄우기(Android 13+는 사용자에게 물어봐요), 폰을 다시 켜도 알림 예약 유지 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 자랑하기를 카카오톡으로 바로 보내려면 카톡이 깔려 있는지 알아야 해요 -->
     <queries>
         <package android:name="com.kakao.talk" />
         <intent>
@@ -35,5 +38,13 @@
             android:authorities="com.pangparapang.game.share"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
