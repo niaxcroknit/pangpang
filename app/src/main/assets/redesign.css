@@ -385,3 +385,9 @@ html.winter .app{position:relative;z-index:1}
 html.winter body:after{animation-name:snowFall2}
 @keyframes snowFall2{to{background-position:60px 210px,10px 220px,30px 410px}}
 @media (prefers-reduced-motion:reduce){html.winter body:before,html.winter body:after{animation:none}}
+
+/* ===== 영어 화면: 한글 로고 대신 글자 로고 ===== */
+.brand-text{display:none}
+html[lang="en"] .brand-art{display:none}
+html[lang="en"] .brand-text{display:block;font:900 clamp(44px,13vw,64px)/.95 var(--body);letter-spacing:-1.5px;text-align:center;color:var(--accent);
+  text-shadow:0 3px 0 color-mix(in srgb,var(--accent) 35%,white),0 8px 18px color-mix(in srgb,var(--accent) 25%,transparent);margin:6px 0 4px}

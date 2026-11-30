@@ -1,0 +1,10 @@
+<resources>
+    <color name="w_top">#1E2436</color>
+    <color name="w_bot">#261F31</color>
+    <color name="w_line">#33FFFFFF</color>
+    <color name="w_ink">#EEF1FA</color>
+    <color name="w_sub">#A3A9BE</color>
+    <color name="w_done">#5FD3A6</color>
+    <color name="w_todo">#FF8DA2</color>
+    <color name="w_fire">#FFB15C</color>
+</resources>

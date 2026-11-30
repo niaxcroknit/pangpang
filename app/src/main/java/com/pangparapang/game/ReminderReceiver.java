@@ -19,6 +19,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent intent) {
         String action = intent.getAction();
+        PangWidget.refresh(c); // 새 날이 되면 위젯도 '아직 안 했어요'로 바꿔요
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
             Reminder.schedule(c);
             return;
@@ -31,17 +32,19 @@ public class ReminderReceiver extends BroadcastReceiver {
 
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "오늘의 퍼즐 알림", NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("매일 아침 새 퍼즐이 열리면 알려 드려요");
+        Context t = PangWidget.localized(c);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, t.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(t.getString(R.string.notif_channel_desc));
         nm.createNotificationChannel(ch);
 
-        Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent open = new Intent(c, MainActivity.class).putExtra(PangWidget.EXTRA_OPEN, "daily")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notify)
                 .setColor(0xFFFF6F89)
-                .setContentTitle("오늘의 퍼즐이 열렸어요")
-                .setContentText("새 퍼즐 하나가 기다려요. 연속 기록을 이어 가 볼까요?")
+                .setContentTitle(t.getString(R.string.notif_title))
+                .setContentText(t.getString(R.string.notif_text))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build();

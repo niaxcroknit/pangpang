@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PangParaPang</string>
+    <string name="widget_desc">Today\'s puzzle and your streak</string>
+    <string name="widget_title">Today\'s puzzle</string>
+    <string name="widget_done">Done! ✓</string>
+    <string name="widget_todo">Ready to play</string>
+    <string name="widget_streak">🔥 %d-day streak</string>
+    <string name="widget_streak_none">Start a streak today</string>
+    <string name="notif_channel">Daily puzzle reminder</string>
+    <string name="notif_channel_desc">Lets you know each morning when a new puzzle opens</string>
+    <string name="notif_title">Today\'s puzzle is here</string>
+    <string name="notif_text">A new puzzle is waiting. Keep your streak going!</string>
+    <string name="share_title">Share</string>
+    <string name="mail_title">Send feedback</string>
+    <string name="mail_none">No mail app found. Please write to %s</string>
+</resources>

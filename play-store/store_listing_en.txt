@@ -1,0 +1,45 @@
+PangParaPang — English store listing (Play Console › Store presence › Main store listing › Manage translations › Add English (United States) en-US, then paste these)
+
+[App name] (max 30)
+PangParaPang: Number Link Puzzle
+
+[Short description] (max 80)
+Link neighboring numbers to hit the target sum and pop! A calm, clever brain puzzle
+
+[Full description] (max 4000)
+PangParaPang is a number puzzle where you drag your finger across neighboring numbers — and when they add up to the target, pop! They burst.
+
+■ How to play
+• Link numbers that touch — sideways, up and down, or diagonally.
+• When the sum equals the target, the blocks pop.
+• Mix in negative numbers and 0 blocks to make longer links.
+• Longer links score more points and earn more stars.
+• Linked blocks melt together like soft jelly and sparkle like ice.
+
+■ Three modes
+• Levels: clear endless levels one by one. It gets harder slowly, so anyone can start.
+• Daily Puzzle: one new puzzle every day. Everyone plays the same one, so you can compete on today's ranking. Come back day after day for bonus hints.
+• Endless: chase your best score until you run out of moves, and compete on the weekly and all-time rankings.
+
+■ Great for
+• A quick, light brain workout
+• Playing calmly at your own pace, with no timer
+• An easy brain game to share with parents and grandparents
+
+■ Made to be comfortable
+• No time limit. Take your time.
+• Hard to drag? Turn on "Tap to link" and tap blocks one by one.
+• "Large text" makes numbers and words bigger.
+• Big numbers, big buttons, light and dark mode.
+• Bigger layout on tablets, and you can play in landscape too.
+• Your game saves automatically — pick up right where you left off.
+• Plays offline (only rankings need internet), and there are no ads.
+• Unlock new color themes as you clear levels, and dress up your block friend with points.
+• New missions every week, plus badges to collect.
+• Optional morning reminder when the daily puzzle opens.
+• Home-screen widget shows whether today's puzzle is done and your streak.
+• Turn your result into an image and share it with friends.
+• Cloud save: switch phones or play on several devices with one save code.
+
+[Privacy policy] https://niaxcroknit.github.io/pangpang/privacy-en.html
+[Screenshots] 6_영어_휴대전화_스크린샷 folder (1080x1920)

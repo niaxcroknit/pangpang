@@ -77,3 +77,12 @@
 - **겨울 이벤트**: 12월에만 눈이 내리고(`html.winter`), 겨울 테마는 12월에 오늘의 퍼즐을 깨면 계속 가져요. 털모자(`ACC.knit`)는 12월에만 가게에 나와요. 주소 끝에 `?winter=1`을 붙이면 미리 볼 수 있어요
 - **아침 알림**: `Reminder.java`(매일 8:30쯤 예약), `ReminderReceiver.java`(알림 띄우기, 재부팅 후 다시 예약). 오늘 퍼즐을 이미 깼으면 알리지 않아요
 - 글꼴 다시 넣기: `python3 tools/fonts.py <나눔스퀘어네오 woff2 폴더>` (`npm pack nanumsquareneo@0.0.5`)
+
+## 1.4에서 추가된 것
+- **홈 화면 위젯** (`PangWidget.java`, `res/layout/widget.xml`, `res/xml/widget_info.xml`): 오늘의 퍼즐 완료 여부와 연속 일수. 누르면 오늘의 퍼즐이 바로 열려요(`open=daily` / `window.pangOpen('daily')`).
+  게임은 첫 화면으로 올 때와 오늘의 퍼즐을 깰 때 `PangApp.widgetState(마지막날, 연속일수, 언어)`를 불러요. 밤 모드 색은 `values-night/colors.xml`.
+- **영어 버전**: 한국어 문구는 그대로 두고, 언어가 영어면 `T()`가 `tools/i18n_en.tsv` 표로 바꿔요(창·알림 글·공유 그림·화면에 새로 생긴 글 모두).
+  처음엔 폰 언어를 따르고, 설정 › 언어에서 바꿀 수 있어요(`save.lang`, 기기에만 저장).
+  문구를 고치거나 추가하면: `python3 tools/build_i18n.py && python3 tools/fonts.py <woff2 폴더>`
+- 안드로이드 쪽 글(앱 이름, 알림, 위젯)은 `res/values/strings.xml`(영어) / `res/values-ko/strings.xml`(한국어). 영어일 때 자랑하기는 카톡 대신 공유 목록이 떠요.
+- 영어 개인정보처리방침: `privacy-en.html`

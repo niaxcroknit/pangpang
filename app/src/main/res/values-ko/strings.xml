@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">팡팡파라팡</string>
+    <string name="widget_desc">오늘의 퍼즐 완료 여부와 연속 일수</string>
+    <string name="widget_title">오늘의 퍼즐</string>
+    <string name="widget_done">완료! ✓</string>
+    <string name="widget_todo">아직 안 했어요</string>
+    <string name="widget_streak">🔥 %d일 연속</string>
+    <string name="widget_streak_none">오늘부터 연속 기록 시작</string>
+    <string name="notif_channel">오늘의 퍼즐 알림</string>
+    <string name="notif_channel_desc">매일 아침 새 퍼즐이 열리면 알려 드려요</string>
+    <string name="notif_title">오늘의 퍼즐이 열렸어요</string>
+    <string name="notif_text">새 퍼즐 하나가 기다려요. 연속 기록을 이어 가 볼까요?</string>
+    <string name="share_title">자랑하기</string>
+    <string name="mail_title">의견 보내기</string>
+    <string name="mail_none">메일 앱이 없어요. %s 으로 보내 주세요</string>
+</resources>

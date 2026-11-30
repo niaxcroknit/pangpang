@@ -1,4 +1,13 @@
 <resources>
     <color name="bg">#FFFFFF</color>
     <color name="icon_bg">#D9F0FC</color>
+    <!-- 홈 화면 위젯 -->
+    <color name="w_top">#EEF5FB</color>
+    <color name="w_bot">#FBF0F4</color>
+    <color name="w_line">#FFFFFFFF</color>
+    <color name="w_ink">#2E3550</color>
+    <color name="w_sub">#7A8199</color>
+    <color name="w_done">#2FA57A</color>
+    <color name="w_todo">#FF5C7A</color>
+    <color name="w_fire">#F08A24</color>
 </resources>

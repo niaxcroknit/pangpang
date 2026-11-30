@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -31,6 +32,7 @@ import android.window.OnBackInvokedDispatcher;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.Locale;
 
 /** 게임 전체는 assets/index.html(HTML+JS)에 들어 있고, 이 화면은 그걸 꽉 차게 띄워 줍니다. */
 public class MainActivity extends Activity {
@@ -93,7 +95,8 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         // 폰의 다크 모드와 글자 크기 설정을 게임에 알려 줘요(글자를 크게 쓰는 분은 '큰 글씨'가 처음부터 켜져요).
         else web.loadUrl("https://" + ASSET_HOST + "/assets/index.html?sys=" + (isSystemDark() ? "dark" : "light")
-                + "&font=" + getResources().getConfiguration().fontScale);
+                + "&font=" + getResources().getConfiguration().fontScale
+                + ("daily".equals(getIntent().getStringExtra(PangWidget.EXTRA_OPEN)) ? "&open=daily" : ""));
     }
 
     private static final String ASSET_HOST = "appassets.androidplatform.net";
@@ -136,6 +139,12 @@ public class MainActivity extends Activity {
         return mode == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    private boolean isKorean() {
+        String lang = PangWidget.prefs(this).getString("lang", "");
+        if (lang == null || lang.isEmpty()) lang = Locale.getDefault().getLanguage();
+        return "ko".equals(lang);
+    }
+
     private void handleBack() {
         web.evaluateJavascript("window.pangBack?window.pangBack():'exit'", value -> {
             if (value == null || value.contains("exit")) finish();
@@ -155,6 +164,15 @@ public class MainActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         web.evaluateJavascript("window.pangSystemTheme&&window.pangSystemTheme('" + (isSystemDark() ? "dark" : "light") + "')", null);
+    }
+
+    /** 앱이 켜져 있을 때 위젯을 누르면 오늘의 퍼즐로 바로 가요. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if ("daily".equals(intent.getStringExtra(PangWidget.EXTRA_OPEN)))
+            web.evaluateJavascript("window.pangOpen&&window.pangOpen('daily')", null);
     }
 
     /** 앱을 잠깐 나갈 때 하던 판을 저장해요. */
@@ -215,13 +233,17 @@ public class MainActivity extends Activity {
                 send.putExtra(Intent.EXTRA_TEXT, text);
                 send.setClipData(ClipData.newRawUri("", uri));
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                String title = PangWidget.localized(MainActivity.this).getString(R.string.share_title);
                 runOnUiThread(() -> {
-                    Intent kakao = new Intent(send).setPackage("com.kakao.talk");
-                    try {
-                        startActivity(kakao);
-                    } catch (ActivityNotFoundException e) {
-                        startActivity(Intent.createChooser(send, "자랑하기"));
+                    // 한국어로 할 때만 카카오톡으로 바로 보내고, 영어면 공유 목록을 띄워요
+                    if (isKorean()) {
+                        try {
+                            startActivity(new Intent(send).setPackage("com.kakao.talk"));
+                            return;
+                        } catch (ActivityNotFoundException ignored) {
+                        }
                     }
+                    startActivity(Intent.createChooser(send, title));
                 });
             } catch (Exception ignored) {
                 // 공유에 실패해도 게임은 계속돼요.
@@ -235,11 +257,13 @@ public class MainActivity extends Activity {
             mail.putExtra(Intent.EXTRA_EMAIL, new String[]{to});
             mail.putExtra(Intent.EXTRA_SUBJECT, subject);
             mail.putExtra(Intent.EXTRA_TEXT, body);
+            Context t = PangWidget.localized(MainActivity.this);
+            String none = t.getString(R.string.mail_none, to).replace("'", "\\'");
             runOnUiThread(() -> {
                 try {
-                    startActivity(Intent.createChooser(mail, "의견 보내기"));
+                    startActivity(Intent.createChooser(mail, t.getString(R.string.mail_title)));
                 } catch (ActivityNotFoundException e) {
-                    web.evaluateJavascript("window.pangToast&&pangToast('메일 앱이 없어요. " + to + " 으로 보내 주세요')", null);
+                    web.evaluateJavascript("window.pangToast&&pangToast('" + none + "')", null);
                 }
             });
         }
@@ -268,6 +292,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void dailyDone(String key) {
             Reminder.prefs(MainActivity.this).edit().putString(Reminder.KEY_DONE, key).apply();
+        }
+
+        /** 홈 화면 위젯에 보여 줄 값: 마지막으로 깬 날(20261130), 연속 일수, 게임 언어(ko/en). */
+        @JavascriptInterface
+        public void widgetState(String lastDaily, int streak, String lang) {
+            PangWidget.save(MainActivity.this, lastDaily == null ? "" : lastDaily, streak, lang == null ? "" : lang);
         }
 
         @JavascriptInterface
