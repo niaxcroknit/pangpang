@@ -1,0 +1,21 @@
+name: build-aab
+on:
+  push:
+    branches: [ci-build]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: push outputs to aab-out branch
+        run: |
+          mkdir /tmp/o && cp app/build/outputs/bundle/release/*.aab /tmp/o/ && cp app/build/outputs/apk/release/*.apk /tmp/o/ || true
+          ls -la /tmp/o
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git checkout --orphan aab-out && git rm -rfq . && cp /tmp/o/* . && git add -f *.aab *.apk
+          git commit -qm "build ${GITHUB_SHA}" && git push -f origin aab-out
