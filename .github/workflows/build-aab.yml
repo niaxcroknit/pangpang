@@ -19,16 +19,24 @@ jobs:
           KEY_PASS: ${{ secrets.KEY_PASS }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "$KS_B64" | tr -d ' \n\r' | base64 -d > /tmp/ks.jks
-          A=app/build/outputs/bundle/release/app-release.aab
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore /tmp/ks.jks -storepass "$KS_PASS" -keypass "${KEY_PASS:-$KS_PASS}" $A "${KEY_ALIAS:-key0}"
-          jarsigner -verify $A && keytool -printcert -jarfile $A | grep -i sha1 || true
-          mv $A app/build/outputs/bundle/release/app-release-signed.aab
-          rm -f /tmp/ks.jks
+          L=/tmp/sign.log; A=app/build/outputs/bundle/release/app-release.aab
+          {
+          echo "b64 length: ${#KS_B64}  pass length: ${#KS_PASS}  keypass length: ${#KEY_PASS}  alias: ${KEY_ALIAS}"
+          printf '%s' "$KS_B64" | tr -d ' \n\r' | base64 -d > /tmp/ks.jks && echo "keystore bytes: $(wc -c < /tmp/ks.jks)"
+          echo "--- keytool list (store password check)"
+          keytool -list -keystore /tmp/ks.jks -storepass "$KS_PASS" 2>&1 | grep -v -i password || true
+          keytool -list -keystore /tmp/ks.jks -storepass "$KS_PASS" >/dev/null 2>&1 && echo STOREPASS_OK || echo STOREPASS_WRONG
+          echo "--- jarsigner"
+          if jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore /tmp/ks.jks -storepass "$KS_PASS" -keypass "${KEY_PASS:-$KS_PASS}" $A "${KEY_ALIAS:-upload}" 2>&1; then
+            jarsigner -verify $A 2>&1 | tail -2; keytool -printcert -jarfile $A 2>&1 | grep -i -E "owner|SHA1|SHA256"
+            mv $A app/build/outputs/bundle/release/app-release-signed.aab; echo SIGNED_OK
+          else echo SIGN_FAILED; fi
+          } > $L 2>&1 || true
+          rm -f /tmp/ks.jks; cat $L
       - name: push outputs to aab-out branch
         run: |
           mkdir /tmp/o && cp app/build/outputs/bundle/release/*.aab /tmp/o/ && cp app/build/outputs/apk/release/*.apk /tmp/o/ || true
           ls -la /tmp/o
           git config user.name ci && git config user.email ci@users.noreply.github.com
-          git checkout --orphan aab-out && git rm -rfq . && cp /tmp/o/* . && git add -f *.aab *.apk
+          git checkout --orphan aab-out && git rm -rfq . && cp /tmp/sign.log /tmp/o/ || true; cp /tmp/o/* . && git add -f *.aab *.apk *.log
           git commit -qm "build ${GITHUB_SHA}" && git push -f origin aab-out
