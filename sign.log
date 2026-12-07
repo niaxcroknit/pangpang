@@ -1,0 +1,23 @@
+b64 length: 3340  pass length: 11  keypass length: 11  alias: upload
+keystore bytes: 2504
+--- keytool list (store password check)
+Keystore type: PKCS12
+Keystore provider: SUN
+
+Your keystore contains 1 entry
+
+upload, Oct 23, 2026, PrivateKeyEntry, 
+Certificate fingerprint (SHA-256): 21:C8:AC:32:8E:B0:55:6C:DA:A2:00:18:A6:81:05:BB:A1:16:0F:6B:F1:25:19:A5:6B:E0:79:EA:9C:6A:89:62
+STOREPASS_OK
+--- jarsigner
+jar signed.
+
+Warning: 
+The signer's certificate is self-signed.
+
+Re-run with the -verbose and -certs options for more details.
+Owner: CN=kim
+	 SHA1: 1B:6C:EF:84:8C:F2:4F:77:8C:1E:AB:9D:07:08:73:BD:D3:39:E8:C2
+	 SHA256: 21:C8:AC:32:8E:B0:55:6C:DA:A2:00:18:A6:81:05:BB:A1:16:0F:6B:F1:25:19:A5:6B:E0:79:EA:9C:6A:89:62
+Signature algorithm name: SHA256withRSA
+SIGNED_OK
