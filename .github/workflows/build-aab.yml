@@ -18,7 +18,6 @@ jobs:
           KS_PASS: ${{ secrets.KS_PASS }}
           KEY_PASS: ${{ secrets.KEY_PASS }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        if: env.KS_B64 != ''
         run: |
           echo "$KS_B64" | tr -d ' \n\r' | base64 -d > /tmp/ks.jks
           A=app/build/outputs/bundle/release/app-release.aab
