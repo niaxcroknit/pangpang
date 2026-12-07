@@ -12,6 +12,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: sign with upload key (secrets)
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | tr -d ' \n\r' | base64 -d > /tmp/ks.jks
+          A=app/build/outputs/bundle/release/app-release.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore /tmp/ks.jks -storepass "$KS_PASS" -keypass "${KEY_PASS:-$KS_PASS}" $A "${KEY_ALIAS:-key0}"
+          jarsigner -verify $A && keytool -printcert -jarfile $A | grep -i sha1 || true
+          mv $A app/build/outputs/bundle/release/app-release-signed.aab
+          rm -f /tmp/ks.jks
       - name: push outputs to aab-out branch
         run: |
           mkdir /tmp/o && cp app/build/outputs/bundle/release/*.aab /tmp/o/ && cp app/build/outputs/apk/release/*.apk /tmp/o/ || true
